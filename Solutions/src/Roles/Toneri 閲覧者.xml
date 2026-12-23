@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Role id="{2e677fea-740c-5580-a44f-a0346850af54}" name="Toneri 閲覧者" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <RolePrivileges>
+    <RolePrivilege name="prvReadya_TeamsMessage" level="Global" />
+  </RolePrivileges>
+</Role>

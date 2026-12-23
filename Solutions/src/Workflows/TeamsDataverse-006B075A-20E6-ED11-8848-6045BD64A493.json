@@ -1,0 +1,218 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedcommondataserviceforapps_toneri"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedteams_939e9"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedoffice365_toneri"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Toneri チャットの記録 (ya_toneri_savechat)": {
+          "defaultValue": "いいえ",
+          "type": "String",
+          "metadata": {
+            "schemaName": "ya_toneri_savechat",
+            "description": "「はい」にすると、チャットのメタデータも記録する。「いいえ」のときはチャネルのメッセージだけを保存する"
+          }
+        },
+        "Toneri 管理者のメール (ya_toneri_adminmail)": {
+          "defaultValue": "なし",
+          "type": "String",
+          "metadata": {
+            "schemaName": "ya_toneri_adminmail",
+            "description": "フローが失敗したときの通知の宛先。「なし」にすると通知しない"
+          }
+        }
+      },
+      "triggers": {
+        "チャットに新しいメッセージが追加されたとき": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_teams",
+              "operationId": "WebhookChatMessageTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+            },
+            "parameters": {},
+            "authentication": "@parameters('$authentication')"
+          },
+          "conditions": [
+            {
+              "expression": "@equals(parameters('Toneri チャットの記録 (ya_toneri_savechat)'), 'はい')"
+            }
+          ]
+        }
+      },
+      "actions": {
+        "チャットの記録の処理": {
+          "runAfter": {},
+          "type": "Scope",
+          "actions": {
+            "通知ごと": {
+              "runAfter": {},
+              "type": "Foreach",
+              "foreach": "@triggerOutputs()?['body/value']",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "保存済みの行": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "ya_teamsmessages",
+                      "$select": "ya_teamsmessageid",
+                      "$filter": "ya_messagekey eq '@{concat('chat_', items('通知ごと')?['conversationId'], '_', coalesce(items('通知ごと')?['messageId'], items('通知ごと')?['resourceData']?['id']))}'",
+                      "$top": 1
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "行を追加または更新する": {
+                  "runAfter": {
+                    "保存済みの行": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "ya_teamsmessages",
+                      "recordId": "@coalesce(first(outputs('保存済みの行')?['body/value'])?['ya_teamsmessageid'], guid())",
+                      "item/ya_messagekey": "@concat('chat_', items('通知ごと')?['conversationId'], '_', coalesce(items('通知ごと')?['messageId'], items('通知ごと')?['resourceData']?['id']))",
+                      "item/ya_id": "@coalesce(items('通知ごと')?['resourceData']?['id'], items('通知ごと')?['messageId'])",
+                      "item/ya_changetype": "@items('通知ごと')?['changeType']",
+                      "item/ya_clientstate": "@items('通知ごと')?['clientState']",
+                      "item/ya_conversationid": "@items('通知ごと')?['conversationId']",
+                      "item/ya_linktomessage": "@items('通知ごと')?['linkToMessage']",
+                      "item/ya_messageid": "@items('通知ごと')?['messageId']",
+                      "item/ya_resource": "@items('通知ごと')?['resource']",
+                      "item/ya_subscriptionexpirationdatetime": "@items('通知ごと')?['subscriptionExpirationDateTime']",
+                      "item/ya_subscriptionid": "@items('通知ごと')?['subscriptionId']",
+                      "item/ya_tenantid": "@items('通知ごと')?['tenantId']",
+                      "item/ya_messagejson": "@string(items('通知ごと'))",
+                      "item/ya_resourcedataodataid": "@items('通知ごと')?['resourceData']?['@odata.id']",
+                      "item/ya_resourcedataodatatype": "@items('通知ごと')?['resourceData']?['@odata.type']",
+                      "item/ya_resourcedataid": "@items('通知ごと')?['resourceData']?['id']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "保存済みの行があれば更新し、無ければ新しい ID で追加する"
+                }
+              }
+            }
+          }
+        },
+        "失敗したときの処理": {
+          "runAfter": {
+            "チャットの記録の処理": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "管理者のメールがあるとき": {
+              "runAfter": {},
+              "type": "If",
+              "expression": {
+                "contains": [
+                  "@parameters('Toneri 管理者のメール (ya_toneri_adminmail)')",
+                  "@@"
+                ]
+              },
+              "actions": {
+                "管理者に通知する": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('Toneri 管理者のメール (ya_toneri_adminmail)')",
+                      "emailMessage/Subject": "[Toneri] Teams のチャットの投稿を記録できませんでした",
+                      "emailMessage/Body": "<p>フロー「チャットの記録」の実行に失敗しました。</p><p><a href=\"https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}\">実行の詳細</a></p>"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "失敗で終了する": {
+              "runAfter": {
+                "管理者のメールがあるとき": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut",
+                  "Skipped"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "message": "Teams のチャットの投稿を記録できませんでした"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

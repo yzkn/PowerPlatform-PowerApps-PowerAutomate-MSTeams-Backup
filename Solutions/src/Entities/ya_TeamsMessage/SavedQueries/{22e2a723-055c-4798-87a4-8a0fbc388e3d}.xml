@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{22e2a723-055c-4798-87a4-8a0fbc388e3d}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="ya_id" select="1" icon="1" preview="1">
+        <row name="result" id="ya_teamsmessageid">
+          <cell name="ya_createddatetime" width="140" />
+          <cell name="ya_teamname" width="160" />
+          <cell name="ya_channelname" width="140" />
+          <cell name="ya_fromname" width="140" />
+          <cell name="ya_subject" width="180" />
+          <cell name="ya_bodycontent" width="360" />
+          <cell name="ya_importance" width="90" />
+          <cell name="ya_id" width="120" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="ya_teamsmessage">
+          <attribute name="ya_teamsmessageid" />
+          <attribute name="ya_createddatetime" />
+          <attribute name="ya_teamname" />
+          <attribute name="ya_channelname" />
+          <attribute name="ya_fromname" />
+          <attribute name="ya_subject" />
+          <attribute name="ya_bodycontent" />
+          <attribute name="ya_importance" />
+          <attribute name="ya_id" />
+          <order attribute="ya_createddatetime" descending="true" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="アクティブなTeamsMessages" languagecode="1041" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

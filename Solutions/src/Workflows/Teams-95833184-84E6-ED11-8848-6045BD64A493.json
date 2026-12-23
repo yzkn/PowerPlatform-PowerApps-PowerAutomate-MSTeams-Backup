@@ -1,0 +1,452 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedcommondataserviceforapps_toneri"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedteams_939e9"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedoffice365_toneri"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "Toneri 保存日数 (ya_toneri_retentiondays)": {
+          "defaultValue": 0,
+          "type": "Int",
+          "metadata": {
+            "schemaName": "ya_toneri_retentiondays",
+            "description": "この日数を過ぎたメッセージを毎日削除する。0 のときは削除しない"
+          }
+        },
+        "Toneri 管理者のメール (ya_toneri_adminmail)": {
+          "defaultValue": "なし",
+          "type": "String",
+          "metadata": {
+            "schemaName": "ya_toneri_adminmail",
+            "description": "フローが失敗したときの通知の宛先。「なし」にすると通知しない"
+          }
+        }
+      },
+      "triggers": {
+        "Recurrence": {
+          "type": "Recurrence",
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "Tokyo Standard Time",
+            "startTime": "2023-05-01T00:00:00"
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "チャネルの収集の処理": {
+          "runAfter": {},
+          "type": "Scope",
+          "actions": {
+            "チームの一覧表示": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_teams",
+                  "operationId": "GetAllTeams",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                },
+                "parameters": {},
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "チームを一覧に反映する": {
+              "runAfter": {
+                "チームの一覧表示": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "foreach": "@outputs('チームの一覧表示')?['body/value']",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 5
+                }
+              },
+              "actions": {
+                "保存済みのチーム": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "ya_teamsbackuptargets",
+                      "$select": "ya_teamsbackuptargetid",
+                      "$filter": "ya_teamid eq '@{items('チームを一覧に反映する')?['id']}'",
+                      "$top": 1
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "チームを追加または更新する": {
+                  "runAfter": {
+                    "保存済みのチーム": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "ya_teamsbackuptargets",
+                      "recordId": "@coalesce(first(outputs('保存済みのチーム')?['body/value'])?['ya_teamsbackuptargetid'], guid())",
+                      "item/ya_teamid": "@items('チームを一覧に反映する')?['id']",
+                      "item/ya_name": "@items('チームを一覧に反映する')?['displayName']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "description": "保存済みの行があれば更新し、無ければ新しい ID で追加する"
+                }
+              }
+            },
+            "保存するチーム": {
+              "runAfter": {
+                "チームを一覧に反映する": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "ya_teamsbackuptargets",
+                  "$select": "ya_teamid,ya_name",
+                  "$filter": "statecode eq 0 and ya_enabled eq true"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "チームごと": {
+              "runAfter": {
+                "保存するチーム": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Foreach",
+              "foreach": "@outputs('保存するチーム')?['body/value']",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "チャネルの一覧表示": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_teams",
+                      "operationId": "GetChannelsForGroup",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                    },
+                    "parameters": {
+                      "groupId": "@items('チームごと')?['ya_teamid']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "チャネルごと": {
+                  "runAfter": {
+                    "チャネルの一覧表示": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "Foreach",
+                  "foreach": "@outputs('チャネルの一覧表示')?['body/value']",
+                  "runtimeConfiguration": {
+                    "concurrency": {
+                      "repetitions": 1
+                    }
+                  },
+                  "actions": {
+                    "メッセージを取得します": {
+                      "runAfter": {},
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_teams",
+                          "operationId": "GetMessagesFromChannel",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                        },
+                        "parameters": {
+                          "groupId": "@items('チームごと')?['ya_teamid']",
+                          "channelId": "@items('チャネルごと')?['id']"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      }
+                    },
+                    "メッセージごと": {
+                      "runAfter": {
+                        "メッセージを取得します": [
+                          "Succeeded"
+                        ]
+                      },
+                      "type": "Foreach",
+                      "foreach": "@outputs('メッセージを取得します')?['body/value']",
+                      "runtimeConfiguration": {
+                        "concurrency": {
+                          "repetitions": 1
+                        }
+                      },
+                      "actions": {
+                        "メッセージ詳細を取得する": {
+                          "runAfter": {},
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "connectionName": "shared_teams",
+                              "operationId": "GetMessageDetails",
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                            },
+                            "parameters": {
+                              "messageId": "@items('メッセージごと')?['id']",
+                              "threadType": "channel",
+                              "body/recipient/groupId": "@items('チームごと')?['ya_teamid']",
+                              "body/recipient/channelId": "@items('チャネルごと')?['id']"
+                            },
+                            "authentication": "@parameters('$authentication')"
+                          }
+                        },
+                        "メッセージ": {
+                          "runAfter": {
+                            "メッセージ詳細を取得する": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "Compose",
+                          "inputs": "@body('メッセージ詳細を取得する')"
+                        },
+                        "保存の対象のとき": {
+                          "runAfter": {
+                            "メッセージ": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "If",
+                          "expression": {
+                            "and": [
+                              {
+                                "equals": [
+                                  "@outputs('メッセージ')?['deletedDateTime']",
+                                  "@null"
+                                ]
+                              },
+                              {
+                                "not": {
+                                  "equals": [
+                                    "@coalesce(outputs('メッセージ')?['body']?['content'], '')",
+                                    ""
+                                  ]
+                                }
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "equals": [
+                                      "@parameters('Toneri 保存日数 (ya_toneri_retentiondays)')",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "greater": [
+                                      "@ticks(outputs('メッセージ')?['createdDateTime'])",
+                                      "@ticks(addDays(utcNow(), sub(0, parameters('Toneri 保存日数 (ya_toneri_retentiondays)'))))"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "actions": {
+                            "保存済みの行": {
+                              "runAfter": {},
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "connectionName": "shared_commondataserviceforapps",
+                                  "operationId": "ListRecords",
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                },
+                                "parameters": {
+                                  "entityName": "ya_teamsmessages",
+                                  "$select": "ya_teamsmessageid",
+                                  "$filter": "ya_messagekey eq '@{concat(items('チャネルごと')?['id'], '_', outputs('メッセージ')?['id'])}'",
+                                  "$top": 1
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              }
+                            },
+                            "行を追加または更新する": {
+                              "runAfter": {
+                                "保存済みの行": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "type": "OpenApiConnection",
+                              "inputs": {
+                                "host": {
+                                  "connectionName": "shared_commondataserviceforapps",
+                                  "operationId": "UpdateRecord",
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                                },
+                                "parameters": {
+                                  "entityName": "ya_teamsmessages",
+                                  "recordId": "@coalesce(first(outputs('保存済みの行')?['body/value'])?['ya_teamsmessageid'], guid())",
+                                  "item/ya_messagekey": "@concat(items('チャネルごと')?['id'], '_', outputs('メッセージ')?['id'])",
+                                  "item/ya_id": "@outputs('メッセージ')?['id']",
+                                  "item/ya_odatatype": "@outputs('メッセージ')?['from']?['user']?['@odata.type']",
+                                  "item/ya_bodycontent": "@outputs('メッセージ')?['body']?['content']",
+                                  "item/ya_bodycontenttype": "@outputs('メッセージ')?['body']?['contentType']",
+                                  "item/ya_channelidentitychannelid": "@items('チャネルごと')?['id']",
+                                  "item/ya_channelidentityteamid": "@items('チームごと')?['ya_teamid']",
+                                  "item/ya_createddatetime": "@outputs('メッセージ')?['createdDateTime']",
+                                  "item/ya_etag": "@outputs('メッセージ')?['etag']",
+                                  "item/ya_fromuserid": "@outputs('メッセージ')?['from']?['user']?['id']",
+                                  "item/ya_importance": "@outputs('メッセージ')?['importance']",
+                                  "item/ya_lastmodifieddatetime": "@outputs('メッセージ')?['lastModifiedDateTime']",
+                                  "item/ya_locale": "@outputs('メッセージ')?['locale']",
+                                  "item/ya_messagejson": "@string(outputs('メッセージ'))",
+                                  "item/ya_messagetype": "@outputs('メッセージ')?['messageType']",
+                                  "item/ya_subject": "@outputs('メッセージ')?['subject']",
+                                  "item/ya_weburl": "@outputs('メッセージ')?['webUrl']",
+                                  "item/ya_fromname": "@coalesce(outputs('メッセージ')?['from']?['user']?['displayName'], outputs('メッセージ')?['from']?['application']?['displayName'])",
+                                  "item/ya_teamname": "@items('チームごと')?['ya_name']",
+                                  "item/ya_channelname": "@items('チャネルごと')?['displayName']"
+                                },
+                                "authentication": "@parameters('$authentication')"
+                              },
+                              "description": "保存済みの行があれば更新し、無ければ新しい ID で追加する"
+                            }
+                          },
+                          "else": {
+                            "actions": {}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "失敗したときの処理": {
+          "runAfter": {
+            "チャネルの収集の処理": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Scope",
+          "actions": {
+            "管理者のメールがあるとき": {
+              "runAfter": {},
+              "type": "If",
+              "expression": {
+                "contains": [
+                  "@parameters('Toneri 管理者のメール (ya_toneri_adminmail)')",
+                  "@@"
+                ]
+              },
+              "actions": {
+                "管理者に通知する": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@parameters('Toneri 管理者のメール (ya_toneri_adminmail)')",
+                      "emailMessage/Subject": "[Toneri] Teams のチャネルのメッセージを保存できませんでした",
+                      "emailMessage/Body": "<p>フロー「チャネルの収集」の実行に失敗しました。</p><p><a href=\"https://make.powerautomate.com/environments/@{workflow()?['tags']?['environmentName']}/flows/@{workflow()?['name']}/runs/@{workflow()?['run']?['name']}\">実行の詳細</a></p>"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "失敗で終了する": {
+              "runAfter": {
+                "管理者のメールがあるとき": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut",
+                  "Skipped"
+                ]
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "message": "Teams のチャネルのメッセージを保存できませんでした"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
