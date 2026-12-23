@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="ya_toneri_teamid">
+  <defaultvalue>なし</defaultvalue>
+  <description default="フロー「Teamsチャネルに投稿された時点でDataverseにバックアップ」の対象">
+    <label description="フロー「Teamsチャネルに投稿された時点でDataverseにバックアップ」の対象" languagecode="1041" />
+  </description>
+  <displayname default="Toneri 投稿時に保存するチームの ID">
+    <label description="Toneri 投稿時に保存するチームの ID" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

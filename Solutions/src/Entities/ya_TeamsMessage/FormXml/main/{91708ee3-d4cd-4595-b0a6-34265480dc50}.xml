@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{91708ee3-d4cd-4595-b0a6-34265480dc50}</formid>
+    <IntroducedVersion>1.1.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs><tab verticallayout="true" id="{44978baf-ac2e-5ceb-b931-5c6c1a457e0d}" IsUserDefined="1"><labels><label description="全般" languagecode="1041" /></labels>
+        <columns><column width="100%"><sections><section showlabel="true" showbar="false" IsUserDefined="0" id="{660262a3-751d-5473-944c-5ef79d53f35d}" name="General"><labels><label description="Teams のメッセージ" languagecode="1041" /></labels>
+        <rows>
+<row><cell id="{eb98193f-6917-501a-b030-084c2b7b5920}"><labels><label description="チーム" languagecode="1041" /></labels><control id="ya_teamname" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_teamname" disabled="true" /></cell></row>
+<row><cell id="{dda0bfcd-f63b-542c-81c2-7199e851c787}"><labels><label description="チャネル" languagecode="1041" /></labels><control id="ya_channelname" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_channelname" disabled="true" /></cell></row>
+<row><cell id="{bd1977c1-8395-570e-8796-424c79926bdb}"><labels><label description="送信者" languagecode="1041" /></labels><control id="ya_fromname" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_fromname" disabled="true" /></cell></row>
+<row><cell id="{9c2ff822-4dce-5f9c-bd45-d3263332f8b0}"><labels><label description="投稿日時" languagecode="1041" /></labels><control id="ya_createddatetime" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="ya_createddatetime" disabled="true" /></cell></row>
+<row><cell id="{1037cf2b-7a50-55ed-849d-95ab1772ff53}"><labels><label description="更新日時" languagecode="1041" /></labels><control id="ya_lastmodifieddatetime" classid="{5B773807-9FB2-42DB-97C3-7A91EFF8ADFF}" datafieldname="ya_lastmodifieddatetime" disabled="true" /></cell></row>
+<row><cell id="{6489e89c-1bed-5b24-b045-ec41de0b5c4d}"><labels><label description="件名" languagecode="1041" /></labels><control id="ya_subject" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="ya_subject" disabled="true" /></cell></row>
+<row><cell id="{68000399-a84a-5155-b4d9-c44789993fe8}"><labels><label description="本文" languagecode="1041" /></labels><control id="ya_bodycontent" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="ya_bodycontent" disabled="true" /></cell></row>
+<row><cell id="{6cb36488-1a5d-5f73-a086-b9112727e4e7}"><labels><label description="本文の形式" languagecode="1041" /></labels><control id="ya_bodycontenttype" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_bodycontenttype" disabled="true" /></cell></row>
+<row><cell id="{66591e7b-9b3b-592f-81f9-b0c3483fffdf}"><labels><label description="重要度" languagecode="1041" /></labels><control id="ya_importance" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_importance" disabled="true" /></cell></row>
+<row><cell id="{ba16a8a7-c856-541e-9d33-290437b2f574}"><labels><label description="種類" languagecode="1041" /></labels><control id="ya_messagetype" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_messagetype" disabled="true" /></cell></row>
+<row><cell id="{f0df1442-d20b-5604-83b9-2a0d033107e0}"><labels><label description="Teams で開く" languagecode="1041" /></labels><control id="ya_weburl" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_weburl" disabled="true" /></cell></row>
+<row><cell id="{a4574041-1368-5950-8fd9-9e6780e0bb4b}"><labels><label description="リンク (チャット)" languagecode="1041" /></labels><control id="ya_linktomessage" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_linktomessage" disabled="true" /></cell></row>
+<row><cell id="{fac13838-0fe2-59ca-a514-b20d35025488}"><labels><label description="チャットの ID" languagecode="1041" /></labels><control id="ya_conversationid" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_conversationid" disabled="true" /></cell></row>
+<row><cell id="{76508573-73ca-5ed0-82f7-e33107f89c55}"><labels><label description="元の JSON" languagecode="1041" /></labels><control id="ya_messagejson" classid="{E0DECE4B-6FC8-4A8F-A065-082708572369}" datafieldname="ya_messagejson" disabled="true" /></cell></row>
+<row><cell id="{08532d2b-aff3-5ba3-9d7e-71f0325beed3}"><labels><label description="ID" languagecode="1041" /></labels><control id="ya_id" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_id" disabled="true" /></cell></row>
+<row><cell id="{a3c05d20-a6d3-5509-b255-2b4807b309d0}"><labels><label description="所有者" languagecode="1041" /></labels><control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" /></cell></row>
+</rows></section></sections></column></columns></tab></tabs>
+      <DisplayConditions Order="0" FallbackForm="true"><Everyone /></DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames><LocalizedName description="情報" languagecode="1041" /></LocalizedNames>
+  </systemform>
+</forms>

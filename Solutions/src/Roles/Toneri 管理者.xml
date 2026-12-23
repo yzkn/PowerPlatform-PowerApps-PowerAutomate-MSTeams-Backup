@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Role id="{b98b51c8-fa88-548f-8b23-b1d9a94f493b}" name="Toneri 管理者" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <RolePrivileges>
+    <RolePrivilege name="prvAppendToya_TeamsMessage" level="Global" />
+    <RolePrivilege name="prvAppendToya_teamsbackuptarget" level="Global" />
+    <RolePrivilege name="prvAppendya_TeamsMessage" level="Global" />
+    <RolePrivilege name="prvAppendya_teamsbackuptarget" level="Global" />
+    <RolePrivilege name="prvAssignya_TeamsMessage" level="Global" />
+    <RolePrivilege name="prvAssignya_teamsbackuptarget" level="Global" />
+    <RolePrivilege name="prvCreateya_TeamsMessage" level="Global" />
+    <RolePrivilege name="prvCreateya_teamsbackuptarget" level="Global" />
+    <RolePrivilege name="prvDeleteya_TeamsMessage" level="Global" />
+    <RolePrivilege name="prvDeleteya_teamsbackuptarget" level="Global" />
+    <RolePrivilege name="prvReadya_TeamsMessage" level="Global" />
+    <RolePrivilege name="prvReadya_teamsbackuptarget" level="Global" />
+    <RolePrivilege name="prvShareya_TeamsMessage" level="Global" />
+    <RolePrivilege name="prvShareya_teamsbackuptarget" level="Global" />
+    <RolePrivilege name="prvWriteya_TeamsMessage" level="Global" />
+    <RolePrivilege name="prvWriteya_teamsbackuptarget" level="Global" />
+  </RolePrivileges>
+</Role>

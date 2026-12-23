@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{6c5f4512-4932-579c-99fc-ae2776ec09e7}</formid>
+    <IntroducedVersion>1.1.0.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs><tab verticallayout="true" id="{c563dd59-02f1-58a5-a119-c3f96ff7c85d}" IsUserDefined="1"><labels><label description="全般" languagecode="1041" /></labels>
+        <columns><column width="100%"><sections><section showlabel="true" showbar="false" IsUserDefined="0" id="{4ef3534f-5ed4-59d5-91f4-37f82ecf0631}" name="General"><labels><label description="全般" languagecode="1041" /></labels>
+        <rows>
+<row><cell id="{1284ea91-0972-54af-b320-39c785ac80c4}"><labels><label description="チーム" languagecode="1041" /></labels><control id="ya_name" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_name" disabled="true" /></cell></row>
+<row><cell id="{b692c56b-48ac-5580-ab88-c87de25079d1}"><labels><label description="保存する" languagecode="1041" /></labels><control id="ya_enabled" classid="{67FAC785-CD58-4F9F-ABB3-4B7DDC6ED5ED}" datafieldname="ya_enabled" /></cell></row>
+<row><cell id="{c66fef6f-ba86-506f-ba67-e4e9b1b43360}"><labels><label description="チームの ID" languagecode="1041" /></labels><control id="ya_teamid" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="ya_teamid" disabled="true" /></cell></row>
+</rows></section></sections></column></columns></tab></tabs>
+      <DisplayConditions Order="0" FallbackForm="true"><Everyone /></DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames><LocalizedName description="情報" languagecode="1041" /></LocalizedNames>
+  </systemform>
+</forms>

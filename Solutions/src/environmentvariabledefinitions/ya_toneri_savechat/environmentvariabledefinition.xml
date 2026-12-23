@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="ya_toneri_savechat">
+  <defaultvalue>いいえ</defaultvalue>
+  <description default="「はい」にすると、チャットのメタデータも記録する。「いいえ」のときはチャネルのメッセージだけを保存する">
+    <label description="「はい」にすると、チャットのメタデータも記録する。「いいえ」のときはチャネルのメッセージだけを保存する" languagecode="1041" />
+  </description>
+  <displayname default="Toneri チャットの記録">
+    <label description="Toneri チャットの記録" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.1.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>
